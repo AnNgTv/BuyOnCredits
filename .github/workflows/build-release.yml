@@ -27,7 +27,7 @@ jobs:
         uses: Pathoschild/SMAPI-ModBuildWorkflow/add-reference-assemblies@v1
 
       - name: Set preview version on non-main builds
-        if: github.ref != 'refs/heads/main'
+        if: github.ref_type == 'branch' && github.ref != 'refs/heads/main'
         uses: Pathoschild/SMAPI-ModBuildWorkflow/set-prerelease-versions@v1
 
       - name: Build mod
