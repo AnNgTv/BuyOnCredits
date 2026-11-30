@@ -30,12 +30,11 @@
 1. Build the project with the required Stardew Valley and SMAPI references.
 2. Copy the built mod folder (including `BuyOnCredit.dll` and `manifest.json`) into your game's `Mods` folder.
 3. Launch Stardew Valley with SMAPI.
-
 **Build and runtime compatibility are not yet confirmed.** The purchase patch uses reflection and needs testing against the exact game and SMAPI assemblies. Back up your save and test on a separate save first.
 
 ## Support
 Questions, bug reports, and discussion:
-**[NIGHTMARE TCYT Support Discord](https://discord.gg/wxCjBBtPYX)**
+**[BuyOnCredits Support Discord](https://discord.gg/5KvDH4UJcZ)**
 
 The invite is also shown in-game with the `/no hotro` command.
 
