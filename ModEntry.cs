@@ -10,7 +10,7 @@ internal sealed class ModEntry : Mod
     internal ModConfig Config { get; private set; } = new();
     internal CreditSaveData SaveData { get; private set; } = new();
     private const string SaveKey = "credit-data";
-    private const string SupportUrl = "https://discord.gg/wxCjBBtPYX";
+    private const string SupportUrl = "https://discord.gg/5KvDH4UJcZ";
 
     public override void Entry(IModHelper helper)
     {
@@ -81,7 +81,7 @@ internal sealed class ModEntry : Mod
         { Game1.drawObjectDialogue(BuildDebtSummary()); return; }
         if (args[0].Equals("trahet", StringComparison.OrdinalIgnoreCase)) { PayDebt(int.MaxValue); return; }
         if (args[0].Equals("hotro", StringComparison.OrdinalIgnoreCase))
-        { Game1.drawObjectDialogue($"Hỗ trợ BuyOnCredits / NIGHTMARE TCYT:\n{SupportUrl}"); return; }
+        { Game1.drawObjectDialogue($"Hỗ trợ BuyOnCredits:\n{SupportUrl}"); return; }
         if (args[0].Equals("tra", StringComparison.OrdinalIgnoreCase) && args.Length > 1
             && int.TryParse(args[1], out int amount) && amount > 0) { PayDebt(amount); return; }
         Monitor.Log("Cú pháp: /no xem | /no tra <số vàng> | /no trahet | /no hotro", LogLevel.Info);
