@@ -32,7 +32,7 @@ internal sealed class ModEntry : Mod
         helper.Events.GameLoop.DayStarted += (_, _) => { ApplyDailyInterest(); ShowDueReminder(); };
         helper.Events.Input.ButtonPressed += (_, e) =>
         {
-            if (Context.IsWorldReady && Config.OpenDebtKey.JustPressed(e.Button))
+            if (Context.IsWorldReady && Config.OpenDebtKey.JustPressed())
             { helper.Input.Suppress(e.Button); Game1.drawObjectDialogue(BuildDebtSummary()); }
         };
         helper.ConsoleCommands.Add("no", "Mua Nợ: no xem | no tra <số vàng> | no trahet | no hotro", CommandCredit);
