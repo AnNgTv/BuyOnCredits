@@ -1,0 +1,9 @@
+{
+  "mod.loaded": "Mua Nợ đã được nạp.",
+  "debt.none": "Bạn hiện không có khoản nợ nào.",
+  "debt.title": "SỔ NỢ",
+  "debt.total": "Tổng nợ: {{amount}}g",
+  "debt.paid": "Đã thanh toán {{amount}}g.",
+  "debt.remaining": "Dư nợ còn lại: {{amount}}g.",
+  "support.discord": "Hỗ trợ: https://discord.gg/wxCjBBtPYX"
+}
