@@ -1,3 +1,4 @@
+using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Menus;
 using System.Collections;
@@ -47,14 +48,14 @@ internal static class ShopPurchasePatch
             __state.OriginalMoney = farmer.Money;
             __state.InjectedMoney = cost;
             __state.Cost = cost;
-            __state.Seller = __instance.portraitPerson?.displayName ?? "Cửa hàng";
+            __state.Seller = ReadSellerName(__instance);
             __state.ItemName = item.DisplayName ?? item.Name ?? "Hàng hóa";
             __state.Active = true;
             farmer.Money = cost;
         }
         catch (Exception ex)
         {
-            ModEntry.Instance.Monitor.Log($"Lỗi chuẩn bị mua nợ: {ex}", StardewModdingAPI.LogLevel.Warn);
+            ModEntry.Instance.Monitor.Log($"Lỗi chuẩn bị mua nợ: {ex}", LogLevel.Warn);
             __state.Active = false;
         }
     }
@@ -77,8 +78,21 @@ internal static class ShopPurchasePatch
         }
         catch (Exception ex)
         {
-            ModEntry.Instance.Monitor.Log($"Lỗi hoàn tất mua nợ: {ex}", StardewModdingAPI.LogLevel.Error);
+            ModEntry.Instance.Monitor.Log($"Lỗi hoàn tất mua nợ: {ex}", LogLevel.Error);
         }
+    }
+
+    private static string ReadSellerName(ShopMenu menu)
+    {
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        object? seller = typeof(ShopMenu).GetField("portraitPerson", flags)?.GetValue(menu)
+            ?? typeof(ShopMenu).GetProperty("portraitPerson", flags)?.GetValue(menu);
+        if (seller is null) return "Cửa hàng";
+
+        var displayName = seller.GetType().GetProperty("DisplayName", flags)?.GetValue(seller)
+            ?? seller.GetType().GetProperty("displayName", flags)?.GetValue(seller)
+            ?? seller.GetType().GetField("displayName", flags)?.GetValue(seller);
+        return displayName?.ToString() ?? "Cửa hàng";
     }
 
     private static int[]? FindPriceStock(ShopMenu menu, ISalable item)
