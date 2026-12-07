@@ -1,7 +1,7 @@
 {
   "Name": "Mua Nợ (BuyOnCredits)",
   "Author": "AnNgTv",
-  "Version": "0.2.0",
+  "Version": "0.2.2",
   "Description": "Stardew Valley SMAPI mod: buy items on credit and manage debt.",
   "UniqueID": "AnNgTv.BuyOnCredit",
   "EntryDll": "BuyOnCredit.dll",
