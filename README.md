@@ -7,7 +7,7 @@
 ## Tính năng
 - Sổ nợ riêng theo file save, hạn trả mặc định 7 ngày.
 - Lãi suất hằng ngày có thể cấu hình, chọn tính lãi trước hoặc sau hạn.
-- Hỗ trợ tiền tệ cửa hàng vanilla dạng số: vàng, điểm lễ hội, xu sòng bạc và Qi Gems.
+- Hỗ trợ tiền tệ cửa hàng vanilla dạng số: vàng, điểm lễ hội và Qi Gems.
 - Theo dõi dư nợ, tiền đã trả, tiến trình, mốc thanh toán và nhắc hạn/quá hạn riêng theo từng loại tiền.
 - Thanh toán ưu tiên lãi trước, sau đó đến gốc; khoản đến hạn sớm được xử lý trước.
 - Nhấn **O** để mở sổ nợ.
@@ -23,9 +23,9 @@
 - `/no trahet <loại tiền>` — trả hết khoản nợ thuộc loại tiền đã chọn, trong giới hạn số dư hiện có.
 - `/no hotro` — hiển thị Discord hỗ trợ.
 
-Tên loại tiền cũng có thể nhập bằng alias tiếng Anh hoặc ID: `gold/0`, `festival/1`, `clubcoins/2`, `qigems/4`.
+Tên loại tiền cũng có thể nhập bằng alias tiếng Anh hoặc ID: `gold/0`, `festival/1`, `qigems/4`.
 
-**Giới hạn:** loại trao đổi vật phẩm/barter (currency ID 3), tiền tệ do mod khác thêm và cửa hàng tùy chỉnh chưa được hỗ trợ. Hỗ trợ từng cửa hàng cần được kiểm thử trong game.
+**Giới hạn:** xu sòng bạc (currency ID 2), loại trao đổi vật phẩm/barter (currency ID 3), tiền tệ do mod khác thêm và cửa hàng tùy chỉnh chưa được hỗ trợ. Hỗ trợ từng cửa hàng cần được kiểm thử trong game.
 
 ## Cấu hình
 - `DailyInterestPercent` — phần trăm lãi mỗi ngày.
