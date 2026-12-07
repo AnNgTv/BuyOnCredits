@@ -11,8 +11,9 @@ internal static class ShopPurchasePatch
     internal sealed class PurchaseState
     {
         public Farmer? Farmer;
-        public int OriginalMoney;
-        public int InjectedMoney;
+        public int Currency;
+        public int OriginalBalance;
+        public int InjectedBalance;
         public int Cost;
         public string Seller = "Cửa hàng";
         public string ItemName = "Hàng hóa";
@@ -22,25 +23,23 @@ internal static class ShopPurchasePatch
     public static void Prefix(ShopMenu __instance, object[] __args, out PurchaseState __state)
     {
         __state = new PurchaseState();
-
         try
         {
             ModEntry mod = ModEntry.Instance;
             if (!mod.Config.AllowCredit || !Context.IsWorldReady || !Context.IsMainPlayer)
                 return;
 
-            // Stardew 1.6.15 uses ItemStockInformation, not the old int[] stock data.
-            if (ReadIntField(__instance, "currency", -1) != 0)
+            int currency = ReadIntField(__instance, "currency", -1);
+            // Vanilla currency IDs: 0 gold, 1 festival score, 2 casino coins, 4 Qi Gems.
+            // Currency 3 is barter/trade-item based and has no numeric balance to lend.
+            if (currency is not (0 or 1 or 2 or 4))
                 return;
 
             ISalable? item = __args.OfType<ISalable>().FirstOrDefault();
-            if (item is null)
-                return;
+            if (item is null) return;
 
-            int[]? numericArgs = __args.OfType<int>().ToArray();
-            int quantity = numericArgs.FirstOrDefault(v => v > 0);
-            if (quantity <= 0)
-                quantity = 1;
+            int quantity = __args.OfType<int>().FirstOrDefault(v => v > 0);
+            if (quantity <= 0) quantity = 1;
 
             int? unitPrice = FindItemPrice(__instance, item);
             if (!unitPrice.HasValue)
@@ -49,28 +48,26 @@ internal static class ShopPurchasePatch
                 return;
             }
 
-            // Match vanilla ShopMenu's stack-size limit before calculating the cost.
-            int maxStack = Math.Max(1, item.GetSalableInstance().maximumStackSize());
-            quantity = Math.Min(quantity, maxStack);
-
+            quantity = Math.Min(quantity, Math.Max(1, item.GetSalableInstance().maximumStackSize()));
             long costLong = (long)Math.Max(0, unitPrice.Value) * quantity;
-            if (costLong <= 0 || costLong <= Game1.player.Money || costLong > int.MaxValue)
-                return;
+            if (costLong <= 0 || costLong > int.MaxValue) return;
+
+            Farmer farmer = Game1.player;
+            int balance = GetCurrencyBalance(farmer, currency);
+            if (costLong <= balance) return;
 
             int cost = (int)costLong;
-            Farmer farmer = Game1.player;
-
             __state.Farmer = farmer;
-            __state.OriginalMoney = farmer.Money;
-            __state.InjectedMoney = cost;
+            __state.Currency = currency;
+            __state.OriginalBalance = balance;
+            __state.InjectedBalance = cost;
             __state.Cost = cost;
             __state.Seller = ReadSellerName(__instance);
             __state.ItemName = item.DisplayName ?? item.Name ?? "Hàng hóa";
             __state.Active = true;
 
-            // Let the vanilla purchase routine run normally; it will still validate stock,
-            // CanBuyItem and any required trade items.
-            farmer.Money = cost;
+            // Temporarily top up the exact currency so vanilla validates and charges normally.
+            AdjustCurrency(farmer, currency, cost - balance);
         }
         catch (Exception ex)
         {
@@ -81,25 +78,26 @@ internal static class ShopPurchasePatch
 
     public static void Postfix(PurchaseState __state)
     {
-        if (!__state.Active || __state.Farmer is null)
-            return;
-
+        if (!__state.Active || __state.Farmer is null) return;
         try
         {
             Farmer farmer = __state.Farmer;
+            int current = GetCurrencyBalance(farmer, __state.Currency);
 
-            // If vanilla didn't charge the injected amount, the purchase didn't complete.
-            if (farmer.Money == __state.InjectedMoney)
+            // If vanilla didn't charge, restore the original balance and don't create debt.
+            if (current == __state.InjectedBalance)
             {
-                farmer.Money = __state.OriginalMoney;
+                AdjustCurrency(farmer, __state.Currency, __state.OriginalBalance - current);
                 return;
             }
 
-            int shortfall = Math.Max(0, __state.Cost - __state.OriginalMoney);
-            farmer.Money = Math.Max(0, __state.OriginalMoney - __state.Cost);
+            // Vanilla charged successfully. Keep any original balance left, never a negative balance.
+            int desired = Math.Max(0, __state.OriginalBalance - __state.Cost);
+            AdjustCurrency(farmer, __state.Currency, desired - current);
 
+            int shortfall = Math.Max(0, __state.Cost - __state.OriginalBalance);
             if (shortfall > 0)
-                ModEntry.Instance.AddDebt(__state.Seller, __state.ItemName, shortfall);
+                ModEntry.Instance.AddDebt(__state.Seller, __state.ItemName, shortfall, __state.Currency);
         }
         catch (Exception ex)
         {
@@ -107,27 +105,33 @@ internal static class ShopPurchasePatch
         }
     }
 
+    private static int GetCurrencyBalance(Farmer farmer, int currency)
+    {
+        MethodInfo? method = typeof(ShopMenu).GetMethod("getPlayerCurrencyAmount", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+        if (method is null) throw new MissingMethodException("ShopMenu.getPlayerCurrencyAmount");
+        return Convert.ToInt32(method.Invoke(null, new object[] { farmer, currency }));
+    }
+
+    private static void AdjustCurrency(Farmer farmer, int currency, int amount)
+    {
+        MethodInfo? method = typeof(ShopMenu).GetMethod("chargePlayer", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+        if (method is null) throw new MissingMethodException("ShopMenu.chargePlayer");
+        method.Invoke(null, new object[] { farmer, currency, -amount });
+    }
+
     private static int? FindItemPrice(ShopMenu menu, ISalable item)
     {
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         FieldInfo? field = typeof(ShopMenu).GetField("itemPriceAndStock", flags);
-        if (field?.GetValue(menu) is not IDictionary dict)
-            return null;
-
+        if (field?.GetValue(menu) is not IDictionary dict) return null;
         foreach (DictionaryEntry entry in dict)
         {
-            if (!ReferenceEquals(entry.Key, item) || entry.Value is null)
-                continue;
-
-            // Stardew Valley 1.6.15 stores ItemStockInformation values with a Price field.
-            Type stockType = entry.Value.GetType();
-            object? rawPrice = stockType.GetField("Price", flags)?.GetValue(entry.Value)
-                ?? stockType.GetProperty("Price", flags)?.GetValue(entry.Value);
-
-            if (rawPrice is not null)
-                return Convert.ToInt32(rawPrice);
+            if (!ReferenceEquals(entry.Key, item) || entry.Value is null) continue;
+            Type type = entry.Value.GetType();
+            object? value = type.GetField("Price", flags)?.GetValue(entry.Value)
+                ?? type.GetProperty("Price", flags)?.GetValue(entry.Value);
+            if (value is not null) return Convert.ToInt32(value);
         }
-
         return null;
     }
 
@@ -136,15 +140,11 @@ internal static class ShopPurchasePatch
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         object? seller = typeof(ShopMenu).GetField("portraitPerson", flags)?.GetValue(menu)
             ?? typeof(ShopMenu).GetProperty("portraitPerson", flags)?.GetValue(menu);
-
-        if (seller is null)
-            return "Cửa hàng";
-
-        object? displayName = seller.GetType().GetProperty("DisplayName", flags)?.GetValue(seller)
+        if (seller is null) return "Cửa hàng";
+        object? name = seller.GetType().GetProperty("DisplayName", flags)?.GetValue(seller)
             ?? seller.GetType().GetProperty("displayName", flags)?.GetValue(seller)
             ?? seller.GetType().GetField("displayName", flags)?.GetValue(seller);
-
-        return displayName?.ToString() ?? "Cửa hàng";
+        return name?.ToString() ?? "Cửa hàng";
     }
 
     private static int ReadIntField(object instance, string name, int fallback)
