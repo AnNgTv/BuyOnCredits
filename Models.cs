@@ -5,12 +5,14 @@ internal sealed class CreditSaveData
     public int LastInterestDay { get; set; } = -1;
     public decimal TotalPaid { get; set; }
     public decimal TotalOwedEver { get; set; }
+    public Dictionary<int, decimal> TotalOwedByCurrency { get; set; } = new();
     public List<int> ShownMilestones { get; set; } = new();
 }
 internal sealed class DebtEntry
 {
     public string Seller { get; set; } = "Không rõ";
     public string ItemName { get; set; } = "Hàng hóa";
+    public int CurrencyType { get; set; }
     public decimal Principal { get; set; }
     public decimal Interest { get; set; }
     public decimal PaidAmount { get; set; }
