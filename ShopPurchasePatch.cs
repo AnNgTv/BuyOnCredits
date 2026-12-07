@@ -30,7 +30,7 @@ internal static class ShopPurchasePatch
                 return;
 
             int currency = ReadIntField(__instance, "currency", -1);
-            // Vanilla currency IDs: 0 gold, 1 festival score, 2 casino coins, 4 Qi Gems.
+            // Vanilla currency IDs: 0 gold, 1 festival tokens, 2 Qi coins, 4 Qi Gems.
             // Currency 3 is barter/trade-item based and has no numeric balance to lend.
             if (currency is not (0 or 1 or 2 or 4))
                 return;
@@ -38,8 +38,27 @@ internal static class ShopPurchasePatch
             ISalable? item = __args.OfType<ISalable>().FirstOrDefault();
             if (item is null) return;
 
+            ISalable? heldItem = __args.OfType<ISalable>().Skip(1).FirstOrDefault();
+
             int quantity = __args.OfType<int>().FirstOrDefault(v => v > 0);
             if (quantity <= 0) quantity = 1;
+
+            quantity = Math.Min(quantity, Math.Max(1, item.GetSalableInstance().maximumStackSize()));
+
+            // Vanilla reduces stockToBuy when the player is holding a compatible stack.
+            // Match that calculation before estimating the credit amount, otherwise debt
+            // could be recorded for items which don't actually fit in the held stack.
+            if (heldItem is not null)
+            {
+                if (!heldItem.canStackWith(item))
+                    return;
+
+                int itemStack = Math.Max(1, item.Stack);
+                int remainingCapacity = Math.Max(0, heldItem.maximumStackSize() - heldItem.Stack);
+                quantity = Math.Min(quantity, remainingCapacity / itemStack);
+                if (quantity <= 0)
+                    return;
+            }
 
             int? unitPrice = FindItemPrice(__instance, item);
             if (!unitPrice.HasValue)
@@ -48,7 +67,6 @@ internal static class ShopPurchasePatch
                 return;
             }
 
-            quantity = Math.Min(quantity, Math.Max(1, item.GetSalableInstance().maximumStackSize()));
             long costLong = (long)Math.Max(0, unitPrice.Value) * quantity;
             if (costLong <= 0 || costLong > int.MaxValue) return;
 
