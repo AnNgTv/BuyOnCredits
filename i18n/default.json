@@ -1,9 +1,20 @@
 {
   "mod.loaded": "Mua Nợ đã được nạp.",
+  "mod.load.warning": "Không tìm thấy hàm mua hàng của cửa hàng. Tính năng mua nợ chưa hoạt động.",
   "debt.none": "Bạn hiện không có khoản nợ nào.",
   "debt.title": "SỔ NỢ",
-  "debt.total": "Tổng nợ: {{amount}}g",
-  "debt.paid": "Đã thanh toán {{amount}}g.",
-  "debt.remaining": "Dư nợ còn lại: {{amount}}g.",
+  "debt.total": "Tổng nợ: {{amount}} {{currency}}",
+  "debt.paid": "Đã thanh toán {{amount}} {{currency}}.",
+  "debt.remaining": "Dư nợ còn lại: {{amount}} {{currency}}.",
+  "debt.due.today": "Mua Nợ: {{count}} khoản đến hạn hôm nay!",
+  "debt.overdue": "Mua Nợ: {{count}} khoản đang quá hạn.",
+  "debt.progress": "Tiến trình trả nợ: {{percent}}%",
+  "debt.payment.failed": "Không có khoản nợ cần trả hoặc bạn không đủ số dư.",
+  "credit.purchase.failed": "Không thể xác định giá món hàng; giao dịch mua nợ đã được bỏ qua.",
+  "credit.purchase.recorded": "Đã ghi nợ {{amount}} {{currency}} tại {{seller}}.",
+  "currency.gold": "vàng",
+  "currency.festival": "điểm lễ hội",
+  "currency.qi_gems": "Qi Gems",
+  "command.summary": "Lệnh: /no xem | /no tra <loại tiền> <số lượng> | /no trahet <loại tiền> | /no hotro",
   "support.discord": "Hỗ trợ: https://discord.gg/5KvDH4UJcZ"
 }
