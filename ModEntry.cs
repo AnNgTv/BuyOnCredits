@@ -45,7 +45,7 @@ internal sealed class ModEntry : Mod
         if (target is null) Monitor.Log("Không tìm thấy ShopMenu.tryToPurchaseItem; tính năng mua nợ chưa hoạt động.", LogLevel.Error);
         else harmony.Patch(target, prefix: new HarmonyMethod(typeof(ShopPurchasePatch), nameof(ShopPurchasePatch.Prefix)),
             postfix: new HarmonyMethod(typeof(ShopPurchasePatch), nameof(ShopPurchasePatch.Postfix)));
-        Monitor.Log("Mua Nợ đã nạp. Hỗ trợ vàng, điểm lễ hội, xu sòng bạc và Qi Gems trong cửa hàng tương thích.", LogLevel.Info);
+        Monitor.Log("Mua Nợ đã nạp. Hỗ trợ vàng, điểm lễ hội và Qi Gems trong cửa hàng tương thích.", LogLevel.Info);
     }
 
     private void ApplyDailyInterest()
@@ -96,7 +96,7 @@ internal sealed class ModEntry : Mod
             if (args.Length >= 3 && TryParseCurrency(args[1], out int currency) && int.TryParse(args[2], out int amount) && amount > 0)
             { PayDebt(amount, currency); return; }
         }
-        Monitor.Log("Cú pháp: /no xem | /no tra <loại tiền> <số lượng> | /no trahet <loại tiền> | /no hotro. Loại: vang, lehoi, casino, qi.", LogLevel.Info);
+        Monitor.Log("Cú pháp: /no xem | /no tra <loại tiền> <số lượng> | /no trahet <loại tiền> | /no hotro. Loại: vang, lehoi, qi.", LogLevel.Info);
     }
 
     private static bool TryParseCurrency(string value, out int currency)
@@ -105,7 +105,6 @@ internal sealed class ModEntry : Mod
         {
             case "vang": case "gold": case "0": currency = 0; return true;
             case "lehoi": case "festival": case "1": currency = 1; return true;
-            case "casino": case "xu": case "clubcoins": case "2": currency = 2; return true;
             case "qi": case "qigem": case "qigems": case "4": currency = 4; return true;
             default: currency = -1; return false;
         }
@@ -113,7 +112,7 @@ internal sealed class ModEntry : Mod
 
     internal static string CurrencyName(int currency) => currency switch
     {
-        0 => "vàng", 1 => "điểm lễ hội", 2 => "xu sòng bạc", 4 => "Qi Gems", _ => $"tiền tệ #{currency}"
+        0 => "vàng", 1 => "điểm lễ hội", 4 => "Qi Gems", _ => $"tiền tệ #{currency}"
     };
 
     private void PayDebt(int requested, int currency)
