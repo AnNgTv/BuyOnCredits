@@ -42,7 +42,6 @@ internal static class ShopPurchasePatch
             if (quantity <= 0)
                 quantity = 1;
 
-            int[]? priceData = null;
             int? unitPrice = FindItemPrice(__instance, item);
             if (!unitPrice.HasValue)
             {
