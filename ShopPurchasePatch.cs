@@ -30,9 +30,9 @@ internal static class ShopPurchasePatch
                 return;
 
             int currency = ReadIntField(__instance, "currency", -1);
-            // Vanilla currency IDs: 0 gold, 1 festival tokens, 2 Qi coins, 4 Qi Gems.
-            // Currency 3 is barter/trade-item based and has no numeric balance to lend.
-            if (currency is not (0 or 1 or 2 or 4))
+            // Supported vanilla numeric currencies: 0 gold, 1 festival tokens, 4 Qi Gems.
+            // Casino currency (2) and barter/trade-item currency (3) are intentionally excluded.
+            if (currency is not (0 or 1 or 4))
                 return;
 
             ISalable? item = __args.OfType<ISalable>().FirstOrDefault();
